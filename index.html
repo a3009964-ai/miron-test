@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: уровень внутреннего напряжения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --accent: #6B5FA6;
+    --accent-light: #EAE7F5;
+    --accent-dark: #4A3F80;
+    --text: #1C1A17;
+    --text-muted: #7A7570;
+    --border: rgba(28,26,23,0.12);
+    --border-hover: #6B5FA6;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .page-wrap {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* INTRO */
+  .intro {
+    text-align: center;
+    padding: 0 0 2.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .intro-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 1.25rem;
+  }
+  .intro h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+  .intro p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    max-width: 420px;
+    margin: 0 auto 2rem;
+  }
+  .start-btn {
+    display: inline-block;
+    padding: 14px 36px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none;
+  }
+  .start-btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .start-btn:active { transform: translateY(0); }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    border: 1px solid var(--border);
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+  .progress-track {
+    flex: 1;
+    height: 3px;
+    background: rgba(28,26,23,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  /* QUESTION */
+  .q-screen { display: none; animation: fadeUp 0.35s ease both; }
+  .q-screen.active { display: block; }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3.5vw, 22px);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 1.75rem;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 14px 18px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    cursor: pointer;
+    line-height: 1.5;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+  .opt-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+  .opt-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    font-weight: 500;
+  }
+  .opt-btn:active { transform: scale(0.99); }
+
+  .next-btn {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .next-btn:disabled { opacity: 0.3; cursor: default; }
+  .next-btn:not(:disabled):hover { background: var(--accent-dark); }
+
+  /* RESULT */
+  .result-screen { display: none; animation: fadeUp 0.5s ease both; }
+  .result-screen.active { display: block; }
+
+  .result-symbol {
+    font-size: 48px;
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+  .result-type {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 28px);
+    font-weight: 400;
+    text-align: center;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+  .result-cta {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+  .result-cta p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--accent-dark);
+    margin-bottom: 1rem;
+  }
+  .cta-link {
+    display: inline-block;
+    padding: 12px 28px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 100px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .cta-link:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+  .restart-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .restart-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.75rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- INTRO -->
+  <div class="intro" id="intro">
+    <div class="intro-tag">Самодиагностика</div>
+    <h1>Какой у тебя уровень внутреннего напряжения?</h1>
+    <p>8 вопросов, которые помогут понять уровень внутреннего напряжения и увидеть то, что обычно скрыто за ежедневной суетой.</p>
+    <button class="start-btn" onclick="startTest()">Начать тест →</button>
+  </div>
+
+  <!-- TEST CARD -->
+  <div class="card" id="test-card" style="display:none">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-label" id="progress-label">1 / 8</div>
+    </div>
+
+    <div id="questions-wrap"></div>
+
+    <button class="next-btn" id="next-btn" disabled onclick="nextQ()">Далее →</button>
+  </div>
+
+  <!-- RESULT CARD -->
+  <div class="card" id="result-card" style="display:none">
+    <div class="result-symbol" id="r-emoji"></div>
+    <div class="result-type" id="r-type"></div>
+    <div class="result-desc" id="r-desc"></div>
+    <div class="result-cta">
+      <p id="r-cta"></p>
+      <a href="#" class="cta-link" id="r-link">Записаться на встречу →</a>
+    </div>
+    <div class="divider"></div>
+    <button class="restart-btn" onclick="restart()">Пройти тест заново</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "После выходных или отпуска ты чувствуешь себя по-настоящему восстановленным?",
+    options: [
+      { text: "Да, обычно отдых помогает", score: 0 },
+      { text: "Иногда, но ненадолго", score: 1 },
+      { text: "Не особо — внутри всё равно что-то давит", score: 2 },
+      { text: "Нет. Отдых почти ничего не меняет", score: 3 }
+    ]
+  },
+  {
+    text: "Бывает ли, что ты раздражаешься или срываешься на близких без явной причины?",
+    options: [
+      { text: "Редко или никогда", score: 0 },
+      { text: "Изредка — когда совсем устаю", score: 1 },
+      { text: "Довольно часто, и потом чувствую вину", score: 2 },
+      { text: "Это уже стало нормой, и я не всегда понимаю почему", score: 3 }
+    ]
+  },
+  {
+    text: "Когда ты ложишься спать или остаёшься в тишине — что происходит в голове?",
+    options: [
+      { text: "Спокойно, быстро засыпаю", score: 0 },
+      { text: "Немного прокручиваю день, но это нормально", score: 1 },
+      { text: "Голова долго не выключается — мысли, тревога", score: 2 },
+      { text: "Внутри постоянный шум, даже ночью", score: 3 }
+    ]
+  },
+  {
+    text: "Можешь ли ты спокойно побыть наедине с собой — без телефона, музыки, подкаста, фона?",
+    options: [
+      { text: "Да, мне это даже нравится", score: 0 },
+      { text: "Могу, но не очень долго", score: 1 },
+      { text: "Некомфортно — быстро тянет заполнить тишину чем-то", score: 2 },
+      { text: "Нет. Тишина вызывает тревогу или раздражение", score: 3 }
+    ]
+  },
+  {
+    text: "Как часто ты берёшь на себя больше, чем реально можешь потянуть?",
+    options: [
+      { text: "Я умею говорить нет и держать границы", score: 0 },
+      { text: "Иногда перегружаюсь, но замечаю это", score: 1 },
+      { text: "Часто — трудно отказывать и делегировать", score: 2 },
+      { text: "Если не я — то кто? Так и живу", score: 3 }
+    ]
+  },
+  {
+    text: "Когда ты в последний раз по-настоящему чувствовал себя собой — лёгким, живым, без напряжения?",
+    options: [
+      { text: "Совсем недавно", score: 0 },
+      { text: "Несколько месяцев назад", score: 1 },
+      { text: "Давно — уже не помню когда", score: 2 },
+      { text: "Не могу вспомнить такого момента", score: 3 }
+    ]
+  },
+  {
+    text: "Люди говорят тебе «ты выглядишь нормально». А как ты чувствуешь себя внутри?",
+    options: [
+      { text: "Да, всё нормально", score: 0 },
+      { text: "Немного устал, но терплю", score: 1 },
+      { text: "Снаружи держусь, внутри совсем другое", score: 2 },
+      { text: "Уже не понимаю, что именно со мной", score: 3 }
+    ]
+  },
+  {
+    text: "Есть ли у тебя ощущение, что ты давно не делаешь ничего для себя — только для других?",
+    options: [
+      { text: "Нет, я умею восполнять себя", score: 0 },
+      { text: "Иногда так бывает", score: 1 },
+      { text: "Да, но я не знаю, как это изменить", score: 2 },
+      { text: "Я вообще забыл, что такое «для себя»", score: 3 }
+    ]
+  }
+];
+
+const results = [
+  {
+    min: 0, max: 6,
+    emoji: "🌿",
+    type: "Ресурс сохранён",
+    desc: "Ты в относительном порядке. Напряжение есть, но ты его чувствуешь и умеешь восстанавливаться. Отдых ещё работает, близкие отношения не страдают, внутри есть ощущение опоры. Это хорошая точка — не потому что всё идеально, а потому что у тебя есть запас, из которого можно действовать. Главное сейчас — не игнорировать ранние сигналы и не ждать, пока этот ресурс начнёт убывать.",
+    cta: "Если хочешь разобраться, как удерживать это состояние и не скатываться в накопленную усталость — приходи на бесплатную диагностическую встречу. За 45 минут мы разберём, что тебя поддерживает и где уже есть скрытое напряжение, которое стоит убрать заранее."
+  },
+  {
+    min: 7, max: 13,
+    emoji: "🌀",
+    type: "Накопленная усталость",
+    desc: "Ты справляешься — но внутри накопилось больше, чем кажется снаружи. Отдых уже не так восстанавливает. Напряжение стало фоновым — ты к нему привык настолько, что почти не замечаешь. Периодически срываешься, периодически ловишь себя на том, что голова не выключается. Это не кризис — но это точка, после которой многие начинают медленно сползать глубже, даже не осознавая этого. Хорошая новость: на этом уровне всё ещё легко развернуть.",
+    cta: "Если узнал себя — приходи на бесплатную диагностическую встречу. За 45 минут мы разберём, откуда берётся твоё напряжение, почему отдых перестал помогать и что с этим можно сделать конкретно в твоей ситуации."
+  },
+  {
+    min: 14, max: 19,
+    emoji: "🔥",
+    type: "Хроническое напряжение",
+    desc: "Ты долго держишься — и это очень дорого тебе обходится. Срывы, тревога, ощущение, что ты теряешь себя — это не слабость характера. Это сигнал, который тело и психика посылают уже давно. Ты привык работать на износ и, скорее всего, даже не помнишь, когда последний раз было по-настоящему легко. Внутри — как сжатая пружина, которая никогда до конца не расслабляется. Продолжать в том же режиме — это уже не про силу воли, это про риск.",
+    cta: "Приходи на бесплатную диагностическую встречу. За 45 минут мы разберём, что именно держит тебя в этом состоянии, почему ты не можешь просто «взять и выдохнуть» и с чего начать выход — без надрыва и героизма."
+  },
+  {
+    min: 20, max: 24,
+    emoji: "🌑",
+    type: "Эмоциональное истощение",
+    desc: "Ты живёшь в напряжении так долго, что уже почти не чувствуешь разницы между «устал» и «это моя норма». Почти ничего не радует. Отдых не помогает. Ощущение себя — живого, настоящего — почти исчезло. Рядом могут быть люди, дела, даже успехи — но внутри пусто или тяжело. Это не конец и не диагноз на всю жизнь. Из этого состояния не выходят усилием воли — здесь нужен другой подход, мягкий и без насилия над собой.",
+    cta: "Приходи на бесплатную диагностическую встречу. За 45 минут я помогу тебе понять, что происходит на самом деле, почему ты оказался в этой точке и какой первый шаг будет именно для тебя — без давления, без лишних слов, в безопасном пространстве."
+  }
+];
+
+let current = 0;
+let scores = [];
+let selected = null;
+
+function startTest() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('test-card').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  const q = questions[current];
+  const wrap = document.getElementById('questions-wrap');
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = (current + 1) + ' / ' + questions.length;
+  selected = null;
+  document.getElementById('next-btn').disabled = true;
+  document.getElementById('next-btn').textContent = current === questions.length - 1 ? 'Узнать результат →' : 'Далее →';
+
+  wrap.innerHTML = '';
+  const qDiv = document.createElement('div');
+  qDiv.style.animation = 'fadeUp 0.3s ease both';
+
+  const qText = document.createElement('div');
+  qText.className = 'q-text';
+  qText.textContent = q.text;
+  qDiv.appendChild(qText);
+
+  const opts = document.createElement('div');
+  opts.className = 'options';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt.text;
+    btn.onclick = () => {
+      opts.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selected = opt.score;
+      document.getElementById('next-btn').disabled = false;
+    };
+    opts.appendChild(btn);
+  });
+  qDiv.appendChild(opts);
+  wrap.appendChild(qDiv);
+}
+
+function nextQ() {
+  if (selected === null) return;
+  scores.push(selected);
+  if (current < questions.length - 1) {
+    current++;
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('test-card').style.display = 'none';
+  const total = scores.reduce((a, b) => a + b, 0);
+  const res = results.find(r => total >= r.min && total <= r.max) || results[results.length - 1];
+
+  document.getElementById('r-emoji').textContent = res.emoji;
+  document.getElementById('r-type').textContent = res.type;
+  document.getElementById('r-desc').textContent = res.desc;
+  document.getElementById('r-cta').textContent = res.cta;
+
+  const card = document.getElementById('result-card');
+  card.style.display = 'block';
+  card.style.animation = 'fadeUp 0.5s ease both';
+}
+
+function restart() {
+  current = 0; scores = []; selected = null;
+  document.getElementById('result-card').style.display = 'none';
+  document.getElementById('intro').style.display = 'block';
+}
+</script>
+</body>
+</html>
